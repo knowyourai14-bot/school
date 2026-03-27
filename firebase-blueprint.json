@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A student or teacher account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "deviceId": { "type": "string", "description": "Unique ID for the device to enforce one account per device." },
+        "classLevel": { "type": "string", "enum": ["KG1", "KG2", "KG3", "Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "JSS1", "JSS2", "JSS3", "SS1", "SS2", "SS3"] },
+        "lastActive": { "type": "string", "format": "date-time" },
+        "role": { "type": "string", "enum": ["admin", "student"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned"] },
+        "progress": { "type": "integer" },
+        "motivationLevel": { "type": "integer" },
+        "points": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "isPro": { "type": "boolean" },
+        "subscriptionTier": { "type": "string", "enum": ["none", "basic", "expert"] },
+        "subscriptionExpiry": { "type": "string", "format": "date-time" },
+        "subscribedClass": { "type": "string" },
+        "completedSubjects": { "type": "array", "items": { "type": "string" } },
+        "completedLessons": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["uid", "email", "deviceId"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "A lesson following the Nigerian national syllabus.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "classLevel": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "lessonText": { "type": "string" },
+        "audioScript": { "type": "string" },
+        "videoScript": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["classLevel", "subject", "topic", "lessonText"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Exercises for a specific lesson.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "instructions": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "correctAnswer": { "type": "string" },
+              "type": { "type": "string", "enum": ["multiple-choice", "short-answer"] }
+            }
+          }
+        }
+      },
+      "required": ["lessonId", "questions"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "A student's assignment submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "answers": { "type": "array", "items": { "type": "string" } },
+        "score": { "type": "integer" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "lessonId", "answers"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global application settings like bank details and pricing.",
+      "type": "object",
+      "properties": {
+        "bankName": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "accountName": { "type": "string" },
+        "basicPrice": { "type": "number" },
+        "expertPrice": { "type": "number" }
+      },
+      "required": ["bankName", "accountNumber", "accountName", "basicPrice", "expertPrice"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "A user's request for a subscription upgrade with proof of payment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string", "format": "email" },
+        "type": { "type": "string", "enum": ["subscription"] },
+        "tier": { "type": "string", "enum": ["basic", "expert"] },
+        "amount": { "type": "number" },
+        "proofUrl": { "type": "string", "description": "Base64 encoded image of the payment proof." },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "subscribedClass": { "type": "string" }
+      },
+      "required": ["userId", "userEmail", "type", "amount", "proofUrl", "status", "timestamp"]
+    },
+    "LessonImage": {
+      "title": "LessonImage",
+      "description": "An image associated with a lesson.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "url": { "type": "string", "description": "Base64 encoded image data." },
+        "prompt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lessonId", "url", "prompt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Student profiles."
+    },
+    "/lessons/{lessonId}": {
+      "schema": "Lesson",
+      "description": "Educational content."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": "Assignment",
+      "description": "Lesson exercises."
+    },
+    "/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "Student results."
+    },
+    "/settings/{settingId}": {
+      "schema": "AppSettings",
+      "description": "Global app configuration."
+    },
+    "/paymentRequests/{requestId}": {
+      "schema": "PaymentRequest",
+      "description": "Subscription upgrade requests."
+    },
+    "/lessonImages/{imageId}": {
+      "schema": "LessonImage",
+      "description": "Images for lessons."
+    }
+  }
+}
